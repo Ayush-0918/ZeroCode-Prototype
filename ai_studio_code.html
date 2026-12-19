@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solace Clinic — Appointment Scheduler</title>
+  <link rel="stylesheet" href="ZC-F137B8AD9B9A_style.css">
+</head>
+<body>
+  <div class="page-backdrop" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <div class="masthead-aurora" aria-hidden="true">
+      <span class="aurora-layer aurora-layer--one"></span>
+      <span class="aurora-layer aurora-layer--two"></span>
+      <span class="aurora-layer aurora-layer--three"></span>
+    </div>
+
+    <div class="masthead-inner">
+      <div class="masthead-top">
+        <div class="brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="40" height="40" fill="none">
+              <rect x="2" y="2" width="36" height="36" rx="13" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+              <path d="M20 12v16M12 20h16" stroke="#f2f7f6" stroke-width="2.3" stroke-linecap="round" />
+              <circle cx="28.5" cy="11.5" r="2.2" fill="#9bd5cb" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <p class="eyebrow">Front desk</p>
+            <h1>Solace Clinic</h1>
+          </div>
+        </div>
+
+        <div class="masthead-aside">
+          <div class="live-clock glass-chip" aria-live="off">
+            <span class="clock-dot" aria-hidden="true"></span>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.8" />
+              <path d="M8 4.8v3.4l2.2 1.3" />
+            </svg>
+            <span id="live-date-label"></span>
+            <span class="clock-sep" aria-hidden="true">·</span>
+            <span id="live-time-label" class="tabular"></span>
+          </div>
+
+          <div class="summary-strip" aria-label="Appointment summary">
+            <div class="summary-stat">
+              <div class="summary-stat-top">
+                <span id="summary-today-count" class="summary-value tabular">0</span>
+                <span class="summary-label">Today</span>
+              </div>
+              <p class="summary-def">Appointments dated today</p>
+            </div>
+            <div class="summary-divider" aria-hidden="true"></div>
+            <div class="summary-stat">
+              <div class="summary-stat-top">
+                <span id="summary-upcoming-count" class="summary-value tabular">0</span>
+                <span class="summary-label">Upcoming</span>
+              </div>
+              <p class="summary-def">Appointments after today</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <div id="storage-notice" class="notice-banner notice-banner--warn" role="status" hidden>
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+        <path d="M10 2.5L18 16.5H2L10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+        <path d="M10 8v4M10 14.2v.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <span>Browser storage is unavailable right now. Changes work for this session, but may not be kept after closing.</span>
+    </div>
+
+    <section class="floating-stage" aria-label="Doctor selection and booking">
+      <div id="scheduler-card" class="floating-panel interactive-surface">
+        <div class="floating-panel-header">
+          <div class="floating-panel-title">
+            <span id="mode-chip" class="glass-chip glass-chip--soft">New appointment</span>
+            <h2 id="booking-heading">Book an appointment</h2>
+          </div>
+
+          <div class="date-controls">
+            <div class="pill-field pill-field--date">
+              <label for="appointment-date">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2.2" y="3.2" width="11.6" height="10.6" rx="2.4" />
+                  <path d="M5.2 2v2.2M10.8 2v2.2M2.4 6.5h11.2" />
+                </svg>
+                <span>Date</span>
+              </label>
+              <input type="date" id="appointment-date" name="appointmentDate" required>
+            </div>
+            <div class="date-quick-actions">
+              <button type="button" id="btn-today" class="chip-btn">Today</button>
+              <button type="button" id="btn-next-open" class="chip-btn">Next Open Day</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="doctor-selector" class="doctor-grid" role="radiogroup" aria-label="Select doctor">
+          <!-- Rendered by JS -->
+        </div>
+
+        <section id="booking-panel" class="panel-mode-body" aria-labelledby="booking-heading">
+          <form id="booking-form" class="booking-form-row" novalidate>
+            <div class="booking-inputs">
+              <div class="form-field">
+                <label for="patient-name">Patient Name</label>
+                <div class="input-pill-wrap">
+                  <span class="input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="8" cy="5.2" r="2.6" />
+                      <path d="M3 13.5c.8-2.4 2.6-3.6 5-3.6s4.2 1.2 5 3.6" />
+                    </svg>
+                  </span>
+                  <input
+                    type="text"
+                    id="patient-name"
+                    name="patientName"
+                    maxlength="60"
+                    autocomplete="off"
+                    placeholder="Patient full name"
+                    aria-describedby="name-error"
+                  >
+                </div>
+                <p id="name-error" class="field-error" role="alert" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <label for="patient-phone">Phone Number</label>
+                <div class="input-pill-wrap">
+                  <span class="input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5.1 2.4h1.7l.9 2.7-1.2 1.1a9.1 9.1 0 0 0 3.3 3.3l1.1-1.2 2.7.9v1.7a1.5 1.5 0 0 1-1.6 1.5A10.2 10.2 0 0 1 3.6 4a1.5 1.5 0 0 1 1.5-1.6Z" />
+                    </svg>
+                  </span>
+                  <input
+                    type="tel"
+                    id="patient-phone"
+                    name="patientPhone"
+                    inputmode="tel"
+                    autocomplete="off"
+                    placeholder="10-digit mobile or +91"
+                    aria-describedby="phone-hint phone-error"
+                  >
+                </div>
+                <p id="phone-hint" class="field-hint">Spaces, dashes, leading 0 or +91 accepted</p>
+                <p id="phone-error" class="field-error" role="alert" hidden></p>
+              </div>
+
+              <div class="booking-submit-col">
+                <div id="selected-slot-summary" class="slot-summary-box" aria-live="polite">
+                  <!-- Rendered by JS -->
+                </div>
+                <button type="submit" id="book-submit-btn" class="btn btn--primary" disabled>
+                  Book Appointment
+                </button>
+              </div>
+            </div>
+
+            <div id="booking-feedback" class="form-feedback" role="alert" hidden></div>
+          </form>
+        </section>
+
+        <section id="reschedule-panel" class="panel-mode-body reschedule-card" aria-labelledby="reschedule-heading" tabindex="-1" hidden>
+          <div class="reschedule-subhead">
+            <div class="floating-panel-title">
+              <span class="glass-chip glass-chip--amber">Rescheduling</span>
+              <h3 id="reschedule-heading" class="reschedule-title">Move appointment to a new time</h3>
+            </div>
+            <button type="button" id="reschedule-cancel-btn" class="btn btn--ghost btn--sm">Exit</button>
+          </div>
+
+          <div class="reschedule-grid">
+            <div id="reschedule-patient-info" class="reschedule-patient-box">
+              <!-- Rendered by JS -->
+            </div>
+            <div id="reschedule-target-summary" class="slot-summary-box" aria-live="polite">
+              <!-- Rendered by JS -->
+            </div>
+            <div class="reschedule-actions">
+              <button type="button" id="reschedule-keep-btn" class="btn btn--secondary">Keep Original</button>
+              <button type="button" id="reschedule-confirm-btn" class="btn btn--primary" disabled>Confirm Reschedule</button>
+            </div>
+          </div>
+
+          <p class="reschedule-hint">Change the doctor or date above if needed, then choose a free slot below.</p>
+          <div id="reschedule-feedback" class="form-feedback" role="alert" hidden></div>
+        </section>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section class="dayview-stage" aria-labelledby="dayview-heading">
+        <div class="dayview-header">
+          <div class="dayview-title-group">
+            <p class="section-kicker">Daily schedule</p>
+            <h2 id="dayview-heading" tabindex="-1">Day View</h2>
+            <p id="dayview-subtitle" class="dayview-subtitle"></p>
+          </div>
+          <div id="dayview-availability-pill" class="availability-pill tabular"></div>
+        </div>
+
+        <div id="dayview-alert" class="dayview-alert" role="status" hidden></div>
+
+        <div class="slot-legend" aria-label="Slot status key">
+          <span class="legend-item">
+            <span class="legend-icon legend-icon--available" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5L6.5 11.5L12.5 5"/></svg>
+            </span>
+            Available
+          </span>
+          <span class="legend-item">
+            <span class="legend-icon legend-icon--selected" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5L6.5 11.5L12.5 5"/></svg>
+            </span>
+            Selected
+          </span>
+          <span class="legend-item">
+            <span class="legend-icon legend-icon--booked" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><circle cx="8" cy="5.2" r="2.4"/><path d="M3.5 13.3c.7-2.4 2.4-3.6 4.5-3.6s3.8 1.2 4.5 3.6H3.5Z"/></svg>
+            </span>
+            Booked
+          </span>
+          <span class="legend-item">
+            <span class="legend-icon legend-icon--lunch" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h7v3.2a3.2 3.2 0 0 1-3.2 3.2H6.7a3.2 3.2 0 0 1-3.2-3.2V6.5Z"/><path d="M10.5 7.5h1.3a1.5 1.5 0 0 1 0 3h-1.3"/></svg>
+            </span>
+            Lunch break
+          </span>
+          <span class="legend-item">
+            <span class="legend-icon legend-icon--past" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.4"/></svg>
+            </span>
+            Past
+          </span>
+          <span class="legend-item">
+            <span class="legend-icon legend-icon--unavailable" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="8" r="5.5"/><path d="M4.2 11.8L11.8 4.2"/></svg>
+            </span>
+            Unavailable
+          </span>
+        </div>
+
+        <div id="dayview-action-bar" class="dayview-action-bar" hidden>
+          <div id="dayview-action-meta" class="dayview-action-meta"></div>
+          <button type="button" id="dayview-action-btn" class="btn btn--primary btn--sm">Book Appointment</button>
+        </div>
+
+        <div id="slot-grid-container" class="slot-sections">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <aside class="schedule-sidebar" aria-labelledby="schedule-list-heading">
+        <div class="schedule-sidebar-head">
+          <div>
+            <p class="section-kicker">Upcoming &amp; today</p>
+            <h2 id="schedule-list-heading" tabindex="-1">Appointments</h2>
+            <p class="list-sub">Sorted by date and time</p>
+          </div>
+        </div>
+
+        <div id="appointments-container" class="appointments-groups">
+          <!-- Today, Upcoming, and collapsed Earlier rendered by JS -->
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="live-announcer" class="toast-inline" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="ZC-F137B8AD9B9A_script.js"></script>
+</body>
+</html>
